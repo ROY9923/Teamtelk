@@ -71,15 +71,22 @@
     max-width: 920px; margin: 0 auto; overflow: hidden;
     display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom);
   }
-  header { position: sticky; top: 0; z-index: 10; background: var(--ground); padding: 14px 16px 8px; flex-shrink: 0; }
-  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+  /* v7: 상단 초슬림 — 헤더 패딩 축소, 상태줄은 '● 연결됨' 한 마디로 타이틀 옆에 합친다 */
+  header { position: sticky; top: 0; z-index: 10; background: var(--ground); padding: 6px 10px 4px; flex-shrink: 0; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; }
   .brand h1 .ver {
-    font-size: 11px; font-weight: 700; letter-spacing: 0; color: var(--quiet);
-    background: var(--fill); border-radius: 999px; padding: 2px 7px; line-height: 1.4;
+    font-size: 10px; font-weight: 700; letter-spacing: 0; color: var(--quiet);
+    background: var(--fill); border-radius: 999px; padding: 1px 6px; line-height: 1.4;
   }
   .brand .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
-  .top-actions { display: flex; gap: 6px; }
+  /* v7: 연결 상태 점 + 짧은 글자 (팀톡 v7 ● 연결됨) */
+  .conn { font-size: 11px; font-weight: 600; color: var(--quiet); display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
+  .conn::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--faint); flex-shrink: 0; }
+  .conn[data-state="on"]::before { background: var(--green); }
+  .conn[data-state="off"]::before { background: var(--red); }
+  .top-actions { display: flex; gap: 4px; }
+  .top-actions .pill-btn { height: 30px; padding: 0 10px; font-size: 12px; }
   .pill-btn {
     appearance: none; border: 0; border-radius: 999px; background: var(--fill);
     color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
@@ -90,36 +97,47 @@
   .pill-btn.danger { background: var(--red-bg); color: var(--red); }
   .pill-btn:active { transform: scale(.97); }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    margin-top: 10px; background: var(--card); padding: 4px; border-radius: 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+    margin-top: 4px; background: var(--card); padding: 3px; border-radius: 11px;
   }
   nav.tabs button {
-    appearance: none; border: 0; border-radius: 10px; background: transparent;
-    color: var(--quiet); font: inherit; font-size: 13px; font-weight: 600; height: 38px; cursor: pointer;
+    appearance: none; border: 0; border-radius: 8px; background: transparent;
+    color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 600; height: 30px; cursor: pointer;
   }
   nav.tabs button.active { background: var(--key); color: var(--on-key); }
 
-  main { flex: 1; display: flex; flex-direction: column; padding: 6px 16px 18px; min-width: 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .view { display: none; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
+  /* v7: 여백 축소 — 메시지 창이 화면 대부분을 차지하도록 */
+  main { flex: 1; display: flex; flex-direction: column; padding: 4px 10px 8px; min-width: 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .view { display: none; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
   .view.active { display: flex; }
-  #view-chat { min-height: 0; }
+  #view-chat { min-height: 0; gap: 4px; }
 
-  .room-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; min-width: 0; scrollbar-width: none; }
+  .room-strip { display: flex; gap: 6px; overflow-x: auto; padding: 0; min-width: 0; scrollbar-width: none; }
   .room-strip::-webkit-scrollbar { display: none; }
   .room-chip {
     appearance: none; border: 0; border-radius: 999px; background: var(--card);
-    color: var(--quiet); font: inherit; font-size: 13px; font-weight: 600;
-    padding: 0 14px; height: 36px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 0 12px; height: 30px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
   }
   .room-chip.active { background: var(--key); color: var(--on-key); }
 
   .chat-card {
-    background: var(--card); border-radius: 20px; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0;
+    background: var(--card); border-radius: 16px; padding: 6px 8px;
+    display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0;
   }
-  .room-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .room-head .title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .room-head .count { font-size: 12px; color: var(--quiet); font-weight: 500; }
+  .room-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+  .room-head .title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .room-head .title #activeRoomTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-head .count { font-size: 11.5px; color: var(--quiet); font-weight: 500; white-space: nowrap; }
+  .room-head .badge { padding: 2px 7px; font-size: 11px; }
+  .head-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  /* v7: 공지 박스는 기본 숨김 — 헤더의 📌 버튼으로 1줄만 열고 닫는다 */
+  .pin-toggle {
+    appearance: none; border: 0; border-radius: 8px; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 12px; line-height: 1; height: 24px; padding: 0 5px; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .pin-toggle[aria-expanded="true"] { background: var(--fill); color: var(--text); }
   .badge {
     font-size: 11px; color: var(--amber); background: var(--amber-bg);
     padding: 3px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap;
@@ -127,27 +145,39 @@
   .badge.ok { color: var(--green); background: var(--green-bg); }
   .badge.err { color: var(--red); background: var(--red-bg); }
   .pin-bar {
-    background: var(--fill); border-radius: 12px; padding: 8px 12px;
-    font-size: 13px; color: var(--quiet); display: flex; align-items: center;
+    display: none; background: var(--fill); border-radius: 8px; padding: 4px 8px;
+    font-size: 12px; color: var(--quiet); align-items: center;
     justify-content: space-between; gap: 8px;
   }
+  .pin-bar.open { display: flex; }
   .pin-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pin-bar button {
     appearance: none; border: 0; background: transparent; color: var(--text);
-    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
   }
   .warn-bar {
     display: none; background: var(--red-bg); color: var(--red);
-    border-radius: 12px; padding: 9px 12px; font-size: 12px; font-weight: 600;
+    border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600;
   }
   .warn-bar.show { display: block; }
-  .messages { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* v7: 메시지 영역을 감싸는 상자 — '↓ 새 메시지' 버튼을 메시지 창 위에 띄우기 위한 기준 */
+  .messages-wrap { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .messages { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; overflow-y: auto; padding: 2px 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* v7: 위로 올려 읽는 중 새 메시지가 오면 입력창 위 오른쪽에만 조그맣게 뜬다 */
+  .new-msg-btn {
+    position: absolute; right: 8px; bottom: 10px; z-index: 5;
+    appearance: none; border: 0; border-radius: 999px; background: var(--key); color: var(--on-key);
+    font: inherit; font-size: 12px; font-weight: 700; height: 32px; padding: 0 13px;
+    cursor: pointer; white-space: nowrap; box-shadow: 0 3px 12px rgb(0 0 0 / .22);
+    display: inline-flex; align-items: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .new-msg-btn[hidden] { display: none !important; }
   .msg { display: flex; flex-direction: column; gap: 4px; max-width: 88%; }
   .msg.me { align-self: flex-end; align-items: flex-end; }
   .msg-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--quiet); }
   .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
   .bubble {
-    background: var(--fill); color: var(--text); padding: 10px 13px;
+    background: var(--fill); color: var(--text); padding: 9px 12px;
     border-radius: 16px; font-size: 14px; line-height: 1.48; white-space: pre-wrap;
   }
   .msg.me .bubble { background: var(--key); color: var(--on-key); }
@@ -156,17 +186,28 @@
   .mention-bar::-webkit-scrollbar { display: none; }
   .mention {
     appearance: none; border: 0; border-radius: 999px; background: var(--fill);
-    color: var(--quiet); font: inherit; font-size: 12px; font-weight: 600;
-    height: 32px; padding: 0 11px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    color: var(--quiet); font: inherit; font-size: 11.5px; font-weight: 600;
+    height: 28px; padding: 0 10px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
   }
   .mention.active { background: var(--key); color: var(--on-key); }
-  .composer-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .composer-tools { display: flex; gap: 4px; flex-wrap: wrap; }
   .tool-btn {
-    appearance: none; border: 0; border-radius: 10px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 12px; font-weight: 600;
-    height: 34px; padding: 0 11px; cursor: pointer; white-space: nowrap;
+    appearance: none; border: 0; border-radius: 9px; background: var(--fill);
+    color: var(--text); font: inherit; font-size: 11.5px; font-weight: 600;
+    height: 30px; padding: 0 10px; cursor: pointer; white-space: nowrap;
   }
-  .composer { display: flex; gap: 8px; align-items: flex-end; }
+  /* v7: @멘션·도구 줄은 기본 접힘 — 입력창 왼쪽 ＋ 를 누를 때만 위로 펼쳐진다 */
+  .chat-tools { display: none; flex-direction: column; gap: 4px; }
+  .chat-card.tools-open .chat-tools { display: flex; }
+  .plus-btn {
+    appearance: none; border: 0; border-radius: 12px; background: var(--fill); color: var(--quiet);
+    font: inherit; font-size: 19px; font-weight: 600; line-height: 1;
+    height: 44px; min-height: 44px; width: 40px; flex-shrink: 0; padding: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .plus-btn[aria-expanded="true"] { background: var(--key); color: var(--on-key); }
+  .composer { display: flex; gap: 6px; align-items: flex-end; }
   .composer textarea {
     flex: 1; min-width: 0; appearance: none; border: 0; border-radius: 14px; background: var(--fill);
     color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; padding: 10px 13px;
@@ -194,8 +235,8 @@
   }
 
   .card {
-    background: var(--card); border-radius: 20px; padding: 16px;
-    display: flex; flex-direction: column; gap: 10px;
+    background: var(--card); border-radius: 16px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .card h2 { margin: 0; font-size: 15px; font-weight: 700; }
   .card p.desc { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
@@ -336,7 +377,7 @@
   body:has(#msgInput:focus) main { padding: 4px 10px 0; }
   body.kb-open .chat-card,
   body.typing .chat-card,
-  body:has(#msgInput:focus) .chat-card { padding: 10px 10px 0; gap: 6px; border-radius: 16px; }
+  body:has(#msgInput:focus) .chat-card { padding: 4px 8px 0; gap: 4px; border-radius: 14px; }
   body.kb-open .composer,
   body.typing .composer,
   body:has(#msgInput:focus) .composer { padding-bottom: calc(var(--kb-safe) + env(safe-area-inset-bottom, 0px)); gap: 6px; }
@@ -368,8 +409,7 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <h1>팀톡 <span class="ver">v6</span></h1>
-        <div class="sub" id="syncStatus">Firebase 실시간 연결 확인 중… · v6</div>
+        <h1>팀톡 <span class="ver">v7</span><span class="conn" id="syncStatus" data-state="wait">연결 확인 중…</span></h1>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="openRelay" type="button">답 옮겨오기</button>
@@ -387,28 +427,37 @@
   <main>
     <section class="view active" id="view-chat">
       <div class="room-strip" id="roomStrip"></div>
-      <div class="chat-card">
+      <div class="chat-card" id="chatCard">
         <div class="room-head">
           <div class="title">
             <span id="activeRoomTitle">우리 팀방</span>
-            <span class="count" id="memberCount">5/12명</span>
+            <span class="count" id="memberCount" title="이 방 메시지에 실제로 나타난 참여자 수">실제 1/12명</span>
           </div>
-          <div class="badge" id="leaderBadge">팀장: 노비서</div>
+          <div class="head-right">
+            <button type="button" class="pin-toggle" id="pinToggle" aria-label="공지 보기" aria-expanded="false" title="공지 보기">📌</button>
+            <div class="badge" id="leaderBadge">팀장: 노비서</div>
+          </div>
         </div>
-        <div class="pin-bar">
+        <div class="pin-bar" id="pinBar">
           <span id="pinText">공지: 테스트 방입니다.</span>
           <button type="button" id="editPinBtn">수정</button>
         </div>
         <div class="warn-bar" id="warnBar"></div>
-        <div class="messages" id="messages"></div>
-        <div class="mention-bar" id="mentionBar"></div>
-        <div class="composer-tools">
-          <label class="tool-btn" for="fileAttachInput">+ 파일(10MB)</label>
-          <input id="fileAttachInput" type="file" style="display:none">
-          <button class="tool-btn" id="summaryBtn" type="button">대화 요약</button>
-          <button class="tool-btn" id="inviteFriendBtn" type="button">친구 초대</button>
+        <div class="messages-wrap">
+          <div class="messages" id="messages"></div>
+          <button type="button" class="new-msg-btn" id="newMsgBtn" aria-label="새 메시지로 내려가기" hidden>↓ 새 메시지<span id="newMsgCount"></span></button>
+        </div>
+        <div class="chat-tools" id="chatTools">
+          <div class="mention-bar" id="mentionBar"></div>
+          <div class="composer-tools">
+            <label class="tool-btn" for="fileAttachInput">+ 파일(10MB)</label>
+            <input id="fileAttachInput" type="file" style="display:none">
+            <button class="tool-btn" id="summaryBtn" type="button">대화 요약</button>
+            <button class="tool-btn" id="inviteFriendBtn" type="button">친구 초대</button>
+          </div>
         </div>
         <form class="composer" id="composer">
+          <button class="plus-btn" id="toolsToggle" type="button" aria-label="입력 도구 펼치기" aria-expanded="false" title="멤버 부르기·파일·요약">＋</button>
           <textarea id="msgInput" rows="1" placeholder="메시지 입력..."></textarea>
           <button class="mic-btn" id="micBtn" type="button" aria-label="음성 입력 시작" aria-pressed="false" title="음성 입력">🎤</button>
           <button class="send-btn" id="sendBtn" type="submit">보내기</button>
@@ -738,11 +787,11 @@ async function pullRoomMsgs(rid) {
     const list = (data.documents || []).map(parseFsMsg).sort((a, b) => (a.ts || '').localeCompare(b.ts || ''));
     liveMsgsByRoom[rid] = list;
     const st = document.getElementById('syncStatus');
-    if (st) st.textContent = '실시간 연결됨 · Firebase 서울 · v6';
+    if (st) { st.textContent = '연결됨'; st.dataset.state = 'on'; st.title = 'Firebase 서울 실시간 연결'; } // v7: 헤더 옆 점·짧은 글자
     if (rid === activeRoom) renderMessages();
   } catch (err) {
     const st = document.getElementById('syncStatus');
-    if (st) st.textContent = '오프라인 · 로컬 저장 모드 · v6';
+    if (st) { st.textContent = '오프라인'; st.dataset.state = 'off'; st.title = '오프라인 · 로컬 저장 모드'; } // v7: 헤더 옆 점·짧은 글자
   }
 }
 
@@ -877,11 +926,98 @@ function renderMentions() {
   });
 }
 
-function renderMessages() {
+// ---- v7: 스마트 자동 스크롤 (읽는 중 강제 이동 방지) ----
+// 원칙: scrollTop은 ① 이미 맨 아래 근처(isNearBottom) ② 방을 처음 열 때 ③ 내가 방금 메시지를 보냈을 때(forceScroll)
+//       에만 바꾼다. 위로 올려 읽는 중에는 폴링·렌더·measure가 돌아도 절대 건드리지 않고, 새 메시지는 '↓ 새 메시지' 버튼으로만 알린다.
+const NEAR_BOTTOM_PX = 80;
+let ttPinnedBottom = true;   // 사용자 의도: 맨 아래를 보고 있는가
+let ttRenderedRoom = null;   // 마지막으로 메시지를 그린 방
+let ttMsgSig = '';           // 마지막으로 그린 메시지 내용 서명 (같으면 DOM 재렌더 생략)
+let ttMsgLen = 0;            // 마지막으로 그린 메시지 수
+let ttNewMsgCount = 0;       // 위로 읽는 동안 새로 도착한 메시지 수
+
+function isNearBottom(el) {
+  const e = el || document.getElementById('messages');
+  if (!e) return true;
+  return e.scrollHeight - e.scrollTop - e.clientHeight < NEAR_BOTTOM_PX;
+}
+
+function updateNewMsgBtn() {
+  const b = document.getElementById('newMsgBtn');
+  if (!b) return;
+  b.hidden = !(ttNewMsgCount > 0 && !ttPinnedBottom);
+  const c = document.getElementById('newMsgCount');
+  if (c) c.textContent = ttNewMsgCount > 1 ? ' ' + ttNewMsgCount : '';
+}
+
+// v7: 방 인원은 기본 예시 명단이 아니라 '이 방에 실제로 들어와 있는 사람'을 센다.
+// Firestore에 쌓인 이 방 메시지의 고유 참여자(mid 기준, who도 포함) + 나(방장) 최소 1명.
+function activeParticipantCount(rid) {
+  const seen = {};
+  getMsgs(rid || activeRoom).forEach(m => {
+    if (!m) return;
+    const key = m.mid ? String(m.mid) : ('who:' + (m.who || ''));
+    if (key && key !== 'me') seen[key] = 1;
+  });
+  return 1 + Object.keys(seen).length;
+}
+function updateMemberCount() {
+  const el = document.getElementById('memberCount');
+  if (!el) return;
+  el.textContent = '실제 ' + activeParticipantCount(activeRoom) + '/12명';
+}
+
+function scrollToBottom(el) {
+  const e = el || document.getElementById('messages');
+  if (!e) return;
+  e.scrollTop = e.scrollHeight;
+  ttPinnedBottom = true;
+  ttNewMsgCount = 0;
+  updateNewMsgBtn();
+}
+
+function msgSig(rid, showSeen, list) {
+  let s = rid + '|' + (showSeen ? '1' : '0') + '|' + leaderId + '|' + list.length;
+  for (let i = 0; i < list.length; i++) {
+    const m = list[i] || {};
+    const t = m.text || '';
+    let h = 0;
+    for (let j = 0; j < t.length; j++) h = (h * 31 + t.charCodeAt(j)) | 0;
+    s += '|' + (m.id || '') + ':' + (m.mid || '') + ':' + (m.who || '') + ':' + (m.relay ? 'r' : '') + ':' + (m.tag || '') + ':' + t.length + ':' + h + ':' + ((m.seen && m.seen.length) ? m.seen.join(',') : '');
+  }
+  return s;
+}
+
+(function () {
+  const m = document.getElementById('messages');
+  if (m) m.addEventListener('scroll', function () {
+    // v7: 사용자가 직접 스크롤한 결과를 '맨 아래 고정' 의도로 기억한다.
+    ttPinnedBottom = isNearBottom(m);
+    if (ttPinnedBottom && ttNewMsgCount) { ttNewMsgCount = 0; updateNewMsgBtn(); }
+  }, { passive: true });
+  const b = document.getElementById('newMsgBtn');
+  if (b) b.addEventListener('click', function () { ttNewMsgCount = 0; scrollToBottom(m); });
+})();
+
+function renderMessages(opts) {
+  const forceScroll = !!(opts && opts.forceScroll);
   const showSeen = getOpt(activeRoom, 'seen', true);
   const el = document.getElementById('messages');
+  const list = getMsgs(activeRoom);
+  updateMemberCount();
+  const roomChanged = ttRenderedRoom !== activeRoom;
+  const sig = msgSig(activeRoom, showSeen, list);
+  if (sig === ttMsgSig && !roomChanged) {
+    // v7: 내용이 실제로 그대로면 DOM 전체를 다시 그리지 않는다 — 4초 폴링이 와도 화면·스크롤 그대로.
+    if (forceScroll) scrollToBottom(el);
+    return;
+  }
+  // v7: innerHTML을 갈아끼우기 전에 스크롤 상태를 기억한다(교체 순간 scrollTop이 0으로 튀므로 반드시 복원).
+  const nearBottom = roomChanged ? true : (ttPinnedBottom || isNearBottom(el));
+  const prevTop = el.scrollTop;
+  const prevLen = ttMsgLen;
   el.innerHTML = '';
-  getMsgs(activeRoom).forEach(msg => {
+  list.forEach(msg => {
     const row = document.createElement('div');
     row.className = 'msg' + (msg.mid === 'me' ? ' me' : '');
     const meta = document.createElement('div');
@@ -907,15 +1043,26 @@ function renderMessages() {
     }
     el.appendChild(row);
   });
-  el.scrollTop = el.scrollHeight;
+  ttMsgSig = sig;
+  ttRenderedRoom = activeRoom;
+  ttMsgLen = list.length;
+  if (roomChanged || forceScroll || nearBottom) {
+    // 방 처음 열기 · 내가 방금 보냄 · 이미 맨 아래 근처 → 맨 아래로 (v6까지의 동작 유지)
+    if (roomChanged) ttNewMsgCount = 0;
+    scrollToBottom(el);
+  } else {
+    // 위로 올려 읽는 중 → scrollTop을 절대 건드리지 않는다. 위쪽 내용은 그대로라 같은 scrollTop = 같은 위치.
+    el.scrollTop = prevTop;
+    const added = list.length - prevLen;
+    if (added > 0) { ttNewMsgCount += added; updateNewMsgBtn(); }
+  }
 }
 
 function renderChat() {
   renderRooms();
   const r = activeRoomObj();
   document.getElementById('activeRoomTitle').textContent = r.name;
-  const activeCount = 1 + allMembers().filter(m => getMemOn(m.id)).length;
-  document.getElementById('memberCount').textContent = `${activeCount}/12명`;
+  updateMemberCount(); // v7: 실제 참여 인원(메시지에 나타난 고유 참여자 + 방장)
   const badge = document.getElementById('leaderBadge');
   badge.textContent = getOpt(activeRoom, 'notify', true) ? `팀장: ${memberById(leaderId).name}` : '알림 끔';
   const modeName = (MODES.find(m => m.id === (r.mode || 'free')) || MODES[0]).name;
@@ -1105,7 +1252,7 @@ function submitComposer() {
   list.push(myMsg);
   liveMsgsByRoom[activeRoom] = list;
   setVal('tt4_msgs_' + activeRoom, list);
-  renderMessages();
+  renderMessages({ forceScroll: true }); // v7: 내가 방금 보낸 메시지는 무조건 맨 아래로
   pushRoomMsg(activeRoom, myMsg);
 }
 
@@ -1146,12 +1293,13 @@ document.getElementById('fileAttachInput').onchange = (e) => {
   setVal('tt4_msgs_' + activeRoom, list);
   e.target.value = '';
   renderChat(); renderFiles();
+  scrollToBottom(); // v7: 내가 파일 올림 메시지를 남겼으니 맨 아래로
 };
 
 document.getElementById('summaryBtn').onclick = () => {
   const list = getMsgs(activeRoom).slice();
   list.push({ id: 'sum_' + Date.now(), who: memberById(leaderId).name, mid: leaderId, text: `[요약] 메시지 ${list.length}건 · 파일 ${getFiles(activeRoom).length}건 · 보관 ${getOpt(activeRoom, 'keep', '30')}일 (테스트)` });
-  setVal('tt4_msgs_' + activeRoom, list); renderMessages();
+  setVal('tt4_msgs_' + activeRoom, list); renderMessages(); scrollToBottom(); // v7: 요약은 내가 누른 동작
 };
 document.getElementById('inviteFriendBtn').onclick = () => {
   const url = roomLink(activeRoom, false);
@@ -1178,6 +1326,8 @@ function switchTab(tab) {
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + tab).classList.add('active');
+  // v7: 대화 탭으로 돌아올 때 맨 아래를 보고 있었으면 숨김 중에 그려진 높이를 보정해 맨 아래로 맞춘다.
+  if (tab === 'chat' && ttPinnedBottom) requestAnimationFrame(function () { scrollToBottom(); });
 }
 document.querySelectorAll('nav.tabs button').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'); });
@@ -1228,6 +1378,23 @@ document.getElementById('editPinBtn').onclick = () => {
   document.getElementById('pinInput').value = getPin(activeRoom);
   document.getElementById('pinSheet').classList.add('open');
 };
+// v7: 공지 박스는 기본 숨김 — 방 헤더의 📌 버튼으로 1줄만 열고 닫는다.
+document.getElementById('pinToggle').onclick = () => {
+  const bar = document.getElementById('pinBar');
+  const btn = document.getElementById('pinToggle');
+  const on = bar.classList.toggle('open');
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+};
+// v7: 하단 도구 줄(@멘션·파일·요약·초대)은 기본 접힘 — 입력창 왼쪽 ＋ 로만 위로 펼친다.
+document.getElementById('toolsToggle').onclick = () => {
+  const card = document.getElementById('chatCard');
+  const btn = document.getElementById('toolsToggle');
+  const on = card.classList.toggle('tools-open');
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  btn.setAttribute('aria-label', on ? '입력 도구 접기' : '입력 도구 펼치기');
+  btn.textContent = on ? '×' : '＋';
+  if (ttPinnedBottom) scrollToBottom(); // 펼쳐져 메시지 창이 줄어도 맨 아래 고정이면 맨 아래 유지
+};
 document.getElementById('savePin').onclick = () => {
   const v = document.getElementById('pinInput').value.trim();
   if (v) setVal('tt4_pin_' + activeRoom, v);
@@ -1274,7 +1441,7 @@ document.getElementById('saveRelay').onclick = () => {
   list.push({ id: 'rel_' + Date.now(), who: memberById(mid).name, mid, text, relay: true });
   setVal('tt4_msgs_' + activeRoom, list);
   document.getElementById('relaySheet').classList.remove('open');
-  switchTab('chat'); renderMessages();
+  switchTab('chat'); renderMessages(); scrollToBottom(); // v7: 내가 붙여넣은 글이니 맨 아래로
 };
 
 const invitedRid = enterFromInvite();
@@ -1296,8 +1463,9 @@ function ttAutoGrow() {
   el.style.height = Math.min(need, cap) + 'px';
   el.style.overflowY = need > cap + 1 ? 'auto' : 'hidden';
   el.scrollTop = el.scrollHeight;
+  // v7: 맨 아래를 보고 있을 때만 — 위로 올려 읽는 중이면 입력 중에도 스크롤을 건드리지 않는다.
   const msgs = document.getElementById('messages');
-  if (msgs && document.activeElement === el) msgs.scrollTop = msgs.scrollHeight;
+  if (msgs && document.activeElement === el && ttPinnedBottom) scrollToBottom(msgs);
 }
 
 // ---- 모바일 소프트 키보드 대응 v5/v6 (Android Chrome / Samsung Keyboard / iOS) ----
@@ -1348,7 +1516,9 @@ function ttAutoGrow() {
 
   function scrollBottom() {
     if (!messagesEl) return;
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+    // v7: 키보드가 열리고 닫혀도 '맨 아래 고정'일 때만 따라 내려간다. 위로 올려 읽는 중이면 그대로 둔다.
+    if (!ttPinnedBottom) return;
+    scrollToBottom(messagesEl);
   }
 
   function revealComposer() {
@@ -1563,7 +1733,7 @@ function ttAutoGrow() {
 })();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=6', { updateViaCache: 'none' }).catch(function () {});
+  navigator.serviceWorker.register('./sw.js?v=7', { updateViaCache: 'none' }).catch(function () {});
 }
 </script>
 </body>
