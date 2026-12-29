@@ -1182,7 +1182,8 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
 (function () {
   const root = document.documentElement;
   const vv = window.visualViewport;
-  let baseH = 0;
+  let maxH = 0;
+  let lastW = 0;
   let kbOpen = false;
 
   function isEditable(el) {
@@ -1210,9 +1211,11 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
     root.style.setProperty('--app-h', h + 'px');
     root.style.setProperty('--app-top', top + 'px');
 
+    const w = vv ? Math.round(vv.width) : window.innerWidth;
+    if (w !== lastW) { lastW = w; maxH = h; }
+    if (h > maxH || !maxH) maxH = h;
     const editing = isEditable(document.activeElement);
-    if (!editing || !baseH) baseH = h;
-    const nowKb = editing && baseH - h > 120;
+    const nowKb = editing && maxH - h > 120;
     if (nowKb !== kbOpen) {
       kbOpen = nowKb;
       document.body.classList.toggle('kb-open', kbOpen);
