@@ -85,6 +85,12 @@
   .conn::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--faint); flex-shrink: 0; }
   .conn[data-state="on"]::before { background: var(--green); }
   .conn[data-state="off"]::before { background: var(--red); }
+  /* v8: URL 파라미터(?as=&name=)로 들어온 화면에 '접속: 버드' 뱃지 */
+  .as-badge {
+    font-size: 10.5px; font-weight: 700; color: var(--green); background: var(--green-bg);
+    border-radius: 999px; padding: 1px 6px; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+  }
+  .as-badge[hidden] { display: none; }
   .top-actions { display: flex; gap: 4px; }
   .top-actions .pill-btn { height: 30px; padding: 0 10px; font-size: 12px; }
   .pill-btn {
@@ -409,7 +415,7 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <h1>팀톡 <span class="ver">v7</span><span class="conn" id="syncStatus" data-state="wait">연결 확인 중…</span></h1>
+        <h1>팀톡 <span class="ver">v8</span><span class="conn" id="syncStatus" data-state="wait">연결 확인 중…</span></h1>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="openRelay" type="button">답 옮겨오기</button>
@@ -432,6 +438,7 @@
           <div class="title">
             <span id="activeRoomTitle">우리 팀방</span>
             <span class="count" id="memberCount" title="이 방 메시지에 실제로 나타난 참여자 수">실제 1/12명</span>
+            <span class="as-badge" id="asBadge" hidden title="URL 파라미터(?as=&name=)로 지정된 이 화면의 발신자"></span>
           </div>
           <div class="head-right">
             <button type="button" class="pin-toggle" id="pinToggle" aria-label="공지 보기" aria-expanded="false" title="공지 보기">📌</button>
@@ -720,6 +727,12 @@ function roomLink(rid, withToken) {
   if (withToken) u += '&k=' + encodeURIComponent(getRoomToken(rid, false));
   return u;
 }
+function aiInviteLink(rid, aiName, aiId) {
+  const who = aiName || 'AI 이름';
+  const mid = aiId || 'ai-id';
+  // v8: 이 링크를 연 브라우저 화면의 발신자 신원을 URL 파라미터로 자동 지정
+  return roomLink(rid, true) + '&as=' + encodeURIComponent(mid) + '&name=' + encodeURIComponent(who);
+}
 function aiInviteText(rid, aiName, aiId) {
   const who = aiName || 'AI 이름';
   const mid = aiId || 'ai-id';
@@ -727,15 +740,70 @@ function aiInviteText(rid, aiName, aiId) {
   const nowIso = new Date().toISOString().slice(0, 16) + ':00Z';
   return [
     `[팀톡 AI 초대] ${who} — ${activeRoomObj().name} (방 ID: ${rid})`,
-    `초대 링크: ${roomLink(rid, true)}`,
+    `초대 링크: ${aiInviteLink(rid, aiName, aiId)}`,
     `토큰(k): ${getRoomToken(rid, false)}`,
+    `링크의 as=${mid}, name=${who} — 이 링크를 연 화면의 보낸 사람이 자동으로 '${who}'(으)로 지정됩니다(상단 '접속: ${who}' 뱃지로 확인).`,
     '',
-    'Firestore REST로 이 방을 읽고 씁니다(설치·로그인 필요 없음).',
+    `방법 1) 브라우저로 열어서 인사 보내기: 초대 링크를 브라우저로 열고 3초 기다린 뒤 채팅창 입력창에 인사(예: "안녕하세요 ${who}입니다")를 넣고 보내기를 누르세요.`,
+    '   → 보낸 사람이 방장이 아니라 위 name으로 저장되고, 실제 인원수에도 잡힙니다.',
+    '',
+    '방법 2) Firestore REST로 이 방을 읽고 씁니다(설치·로그인 필요 없음).',
     `읽기 GET: ${roomBase}?pageSize=200&key=${FB_KEY}`,
     `쓰기 POST: ${roomBase}?key=${FB_KEY}`,
     '쓰기 본문(JSON): {"fields":{"who":{"stringValue":"' + who + '"},"mid":{"stringValue":"' + mid + '"},"text":{"stringValue":"보낼 말"},"relay":{"booleanValue":true},"createdAt":{"timestampValue":"' + nowIso + '"}}}',
     `fields: who=보낸이 이름, mid=${mid}, text=내용, relay=true(중계 글), createdAt=ISO 시각. 읽을 때는 createdAt 오름차순으로 정렬하세요.`
   ].join('\n');
+}
+
+// ---- v8: URL 쿼리 파라미터로 발신자 신원 자동 지정 (?room=team&as=bud&name=버드) ----
+// as/name이 있으면 '이 탭'의 sessionStorage에만 {mid, who}를 저장한다.
+// (localStorage에 넣으면 본인 브라우저의 기존 '방장(me)' 신원을 덮어쓰므로 금지)
+const AS_ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
+const AS_DEFAULT_NAME = { bud: '버드', bird: '버드', muse: '뮤즈', gem: '제미나이', nobi: '노비서' };
+const IDENT_KEY = 'tt4_identity';
+
+function readIdentity() {
+  try {
+    const raw = sessionStorage.getItem(IDENT_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o.mid === 'string' && o.mid && typeof o.who === 'string' && o.who) return { mid: o.mid, who: o.who };
+    }
+  } catch {}
+  return { mid: 'me', who: '방장' };
+}
+function applyIdentityFromUrl() {
+  const p = new URLSearchParams(location.search);
+  let as = p.get('as');
+  let name = p.get('name');
+  if (!as && !name && location.hash.length > 1) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    as = as || h.get('as');
+    name = name || h.get('name');
+  }
+  as = String(as || '').trim();
+  name = String(name || '').trim();
+  if (as && !AS_ID_RE.test(as)) as = '';
+  if (!as && !name) return null;
+  if (!as) {
+    // name만 온 경우: 명단에 있는 이름이면 그 id, 아니면 guest
+    const known = allMembers().find(m => m.name === name);
+    as = known ? known.id : 'guest';
+  }
+  if (!name) name = (as === 'me') ? '방장' : (AS_DEFAULT_NAME[as] || as);
+  if (name.length > 24) name = name.slice(0, 24);
+  const idn = { mid: as, who: name };
+  try { sessionStorage.setItem(IDENT_KEY, JSON.stringify(idn)); } catch {}
+  return idn;
+}
+function renderIdentityBadge() {
+  const el = document.getElementById('asBadge');
+  if (!el) return;
+  const me = readIdentity();
+  if (me.mid === 'me') { el.hidden = true; el.textContent = ''; el.title = ''; return; }
+  el.hidden = false;
+  el.textContent = '접속: ' + me.who;
+  el.title = '이 화면의 발신자: ' + me.who + ' (' + me.mid + ') · 이 탭에만 적용';
 }
 
 function enterFromInvite() {
@@ -868,7 +936,8 @@ function openLinkSheet(title, text) {
 }
 
 function allMembers() { return BASE_MEMBERS.concat(customMembers).filter(m => !removedIds.includes(m.id)); }
-function memberById(id) { return allMembers().find(m => m.id === id) || allMembers()[0] || BASE_MEMBERS[0]; }
+const MID_ALIAS = { bud: 'bird' }; // v8: 짧은 호출용 id(bud)를 명단의 버드(bird) 색·역할과 이어 준다
+function memberById(id) { const k = MID_ALIAS[id] || id; return allMembers().find(m => m.id === k) || allMembers()[0] || BASE_MEMBERS[0]; }
 function getMemOn(id) { const v = getVal('tt4_on_' + id, null); return v === null ? true : v; }
 function getMemEvery(id) { return getVal('tt4_ev_' + id, (allMembers().find(m => m.id === id) || {}).every || '3'); }
 function getMsgs(rid) {
@@ -1069,6 +1138,7 @@ function renderChat() {
   const modeName = (MODES.find(m => m.id === (r.mode || 'free')) || MODES[0]).name;
   const privPrefix = getOpt(activeRoom, 'priv', false) ? '🔒 ' : '';
   document.getElementById('pinText').textContent = `${privPrefix}[${modeName}] ${getPin(activeRoom)}`;
+  renderIdentityBadge(); // v8: ?as=&name= 로 지정된 화면이면 '접속: 버드' 뱃지
   renderMentions();
   renderMessages();
 }
@@ -1248,7 +1318,8 @@ function submitComposer() {
   inp.value = '';
   ttAutoGrow();
   const prefix = targetMention === 'all' ? '' : '@' + memberById(targetMention).name + ' ';
-  const myMsg = { id: 'u_' + Date.now(), who: '방장', mid: 'me', text: prefix + text };
+  const me = readIdentity(); // v8: ?as=&name= 로 지정된 발신자 신원(없으면 방장/me)
+  const myMsg = { id: 'u_' + Date.now(), who: me.who, mid: me.mid, text: prefix + text };
   const list = getMsgs(activeRoom).slice();
   list.push(myMsg);
   liveMsgsByRoom[activeRoom] = list;
@@ -1290,7 +1361,8 @@ document.getElementById('fileAttachInput').onchange = (e) => {
   files.unshift({ name: file.name, size, when: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) });
   setVal('tt4_files_' + activeRoom, files);
   const list = getMsgs(activeRoom).slice();
-  list.push({ id: 'f_' + Date.now(), who: '나', mid: 'me', text: `파일 올림: ${file.name} (${size})` });
+  const me = readIdentity(); // v8: 발신자 신원(?as=&name=) 적용
+  list.push({ id: 'f_' + Date.now(), who: me.who, mid: me.mid, text: `파일 올림: ${file.name} (${size})` });
   setVal('tt4_msgs_' + activeRoom, list);
   e.target.value = '';
   renderChat(); renderFiles();
@@ -1445,10 +1517,16 @@ document.getElementById('saveRelay').onclick = () => {
   switchTab('chat'); renderMessages(); scrollToBottom(); // v7: 내가 붙여넣은 글이니 맨 아래로
 };
 
+const urlIdentity = applyIdentityFromUrl(); // v8: ?as=&name= 이면 이 탭(sessionStorage)의 발신자 신원으로 저장
 const invitedRid = enterFromInvite();
 renderAll();
 pullRoomMsgs(activeRoom);
-if (invitedRid) showWarn(`초대 링크로 '${activeRoomObj().name}' 방에 입장했어요.`);
+if (invitedRid || urlIdentity) {
+  const bits = [];
+  if (invitedRid) bits.push(`초대 링크로 '${activeRoomObj().name}' 방에 입장했어요.`);
+  if (urlIdentity) bits.push(`이 화면 발신자: ${urlIdentity.who}`);
+  showWarn(bits.join(' · '));
+}
 setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
 // ---- 입력창 자동 높이 v6 (1줄~최대 120px ≈ 4줄, 그 이상은 입력창 내부 스크롤) ----
 // textarea 높이를 'auto'로 되돌린 뒤 scrollHeight에 맞춰 다시 잡는다. box-sizing: border-box라
@@ -1734,7 +1812,7 @@ function ttAutoGrow() {
 })();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=7', { updateViaCache: 'none' }).catch(function () {});
+  navigator.serviceWorker.register('./sw.js?v=8', { updateViaCache: 'none' }).catch(function () {});
 }
 </script>
 </body>
