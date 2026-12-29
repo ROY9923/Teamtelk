@@ -76,26 +76,26 @@
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; }
   .brand h1 .ver {
-    font-size: 10.5px; font-weight: 700; letter-spacing: 0; color: var(--quiet);
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0; color: var(--quiet);
     background: var(--fill); border-radius: 999px; padding: 1px 6px; line-height: 1.4;
   }
-  .brand .sub { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+  .brand .sub { font-size: 13.5px; color: var(--quiet); margin-top: 2px; }
   /* v7: 연결 상태 점 + 짧은 글자 (팀톡 v7 ● 연결됨) */
-  .conn { font-size: 12px; font-weight: 600; color: var(--quiet); display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
+  .conn { font-size: 13px; font-weight: 600; color: var(--quiet); display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
   .conn::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--faint); flex-shrink: 0; }
   .conn[data-state="on"]::before { background: var(--green); }
   .conn[data-state="off"]::before { background: var(--red); }
   /* v8: URL 파라미터(?as=&name=)로 들어온 화면에 '접속: 버드' 뱃지 */
   .as-badge {
-    font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-bg);
+    font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-bg);
     border-radius: 999px; padding: 1px 6px; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
   }
   .as-badge[hidden] { display: none; }
   .top-actions { display: flex; gap: 4px; }
-  .top-actions .pill-btn { height: 30px; padding: 0 10px; font-size: 13px; }
+  .top-actions .pill-btn { height: 30px; padding: 0 10px; font-size: 14px; }
   .pill-btn {
     appearance: none; border: 0; border-radius: 999px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
+    color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
     padding: 0 13px; height: 38px; cursor: pointer; white-space: nowrap;
     transition: transform 120ms ease-out;
   }
@@ -108,7 +108,7 @@
   }
   nav.tabs button {
     appearance: none; border: 0; border-radius: 8px; background: transparent;
-    color: var(--quiet); font: inherit; font-size: 13.5px; font-weight: 600; height: 30px; cursor: pointer;
+    color: var(--quiet); font: inherit; font-size: 14.5px; font-weight: 600; height: 30px; cursor: pointer;
   }
   nav.tabs button.active { background: var(--key); color: var(--on-key); }
 
@@ -122,7 +122,7 @@
   .room-strip::-webkit-scrollbar { display: none; }
   .room-chip {
     appearance: none; border: 0; border-radius: 999px; background: var(--card);
-    color: var(--quiet); font: inherit; font-size: 13.5px; font-weight: 600;
+    color: var(--quiet); font: inherit; font-size: 14.5px; font-weight: 600;
     padding: 0 12px; height: 30px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
   }
   .room-chip.active { background: var(--key); color: var(--on-key); }
@@ -132,38 +132,38 @@
     display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0;
   }
   .room-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
-  .room-head .title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .room-head .title { font-size: 16.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; min-width: 0; }
   .room-head .title #activeRoomTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .room-head .count { font-size: 12.5px; color: var(--quiet); font-weight: 500; white-space: nowrap; }
-  .room-head .badge { padding: 2px 7px; font-size: 12px; }
+  .room-head .count { font-size: 13.5px; color: var(--quiet); font-weight: 500; white-space: nowrap; }
+  .room-head .badge { padding: 2px 7px; font-size: 13px; }
   .head-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
   /* v7: 공지 박스는 기본 숨김 — 헤더의 📌 버튼으로 1줄만 열고 닫는다 */
   .pin-toggle {
     appearance: none; border: 0; border-radius: 8px; background: transparent; color: var(--quiet);
-    font: inherit; font-size: 13px; line-height: 1; height: 24px; padding: 0 5px; cursor: pointer;
+    font: inherit; font-size: 14px; line-height: 1; height: 24px; padding: 0 5px; cursor: pointer;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .pin-toggle[aria-expanded="true"] { background: var(--fill); color: var(--text); }
   .badge {
-    font-size: 12px; color: var(--amber); background: var(--amber-bg);
+    font-size: 13px; color: var(--amber); background: var(--amber-bg);
     padding: 3px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap;
   }
   .badge.ok { color: var(--green); background: var(--green-bg); }
   .badge.err { color: var(--red); background: var(--red-bg); }
   .pin-bar {
     display: none; background: var(--fill); border-radius: 8px; padding: 4px 8px;
-    font-size: 12.5px; color: var(--quiet); align-items: center;
+    font-size: 13.5px; color: var(--quiet); align-items: center;
     justify-content: space-between; gap: 8px;
   }
   .pin-bar.open { display: flex; }
   .pin-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pin-bar button {
     appearance: none; border: 0; background: transparent; color: var(--text);
-    font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
   }
   .warn-bar {
     display: none; background: var(--red-bg); color: var(--red);
-    border-radius: 8px; padding: 5px 9px; font-size: 12.5px; font-weight: 600;
+    border-radius: 8px; padding: 5px 9px; font-size: 13.5px; font-weight: 600;
   }
   .warn-bar.show { display: block; }
   /* v7: 메시지 영역을 감싸는 상자 — '↓ 새 메시지' 버튼을 메시지 창 위에 띄우기 위한 기준 */
@@ -173,34 +173,34 @@
   .new-msg-btn {
     position: absolute; right: 8px; bottom: 10px; z-index: 5;
     appearance: none; border: 0; border-radius: 999px; background: var(--key); color: var(--on-key);
-    font: inherit; font-size: 13px; font-weight: 700; height: 32px; padding: 0 13px;
+    font: inherit; font-size: 14px; font-weight: 700; height: 32px; padding: 0 13px;
     cursor: pointer; white-space: nowrap; box-shadow: 0 3px 12px rgb(0 0 0 / .22);
     display: inline-flex; align-items: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .new-msg-btn[hidden] { display: none !important; }
   .msg { display: flex; flex-direction: column; gap: 4px; max-width: 88%; }
   .msg.me { align-self: flex-end; align-items: flex-end; }
-  .msg-meta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--quiet); }
+  .msg-meta { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--quiet); }
   .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
-  /* v9: 가독성 상향 — 말풍선 15.5px/1.5, 이름 13px, 입력창 16px/1.45, 작은 UI 12.5~13.5px */
+  /* v10: 가독성 한 단계 더 — 말풍선 17.5px/1.5, 이름 14px, 입력창 17.5px/1.45, 작은 UI 13~14.5px */
   .bubble {
     background: var(--fill); color: var(--text); padding: 9px 12px;
-    border-radius: 16px; font-size: 15.5px; line-height: 1.5; white-space: pre-wrap;
+    border-radius: 16px; font-size: 17.5px; line-height: 1.5; white-space: pre-wrap;
   }
   .msg.me .bubble { background: var(--key); color: var(--on-key); }
-  .seen-line { font-size: 12px; color: var(--faint); }
+  .seen-line { font-size: 13px; color: var(--faint); }
   .mention-bar { display: flex; gap: 6px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
   .mention-bar::-webkit-scrollbar { display: none; }
   .mention {
     appearance: none; border: 0; border-radius: 999px; background: var(--fill);
-    color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 600;
+    color: var(--quiet); font: inherit; font-size: 13.5px; font-weight: 600;
     height: 28px; padding: 0 10px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
   }
   .mention.active { background: var(--key); color: var(--on-key); }
   .composer-tools { display: flex; gap: 4px; flex-wrap: wrap; }
   .tool-btn {
     appearance: none; border: 0; border-radius: 9px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600;
+    color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600;
     height: 30px; padding: 0 10px; cursor: pointer; white-space: nowrap;
   }
   /* v7: @멘션·도구 줄은 기본 접힘 — 입력창 왼쪽 ＋ 를 누를 때만 위로 펼쳐진다 */
@@ -217,7 +217,7 @@
   .composer { display: flex; gap: 6px; align-items: flex-end; }
   .composer textarea {
     flex: 1; min-width: 0; appearance: none; border: 0; border-radius: 14px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 16px; line-height: 1.45; padding: 10px 13px;
+    color: var(--text); font: inherit; font-size: 17.5px; line-height: 1.45; padding: 9px 13px;
     height: 44px; min-height: 44px; max-height: 120px; resize: none; outline: none;
     display: block; overflow-y: hidden; box-sizing: border-box;
   }
@@ -231,12 +231,12 @@
   }
   .mic-btn:active { transform: scale(.96); }
   .mic-btn.listening {
-    background: var(--red-bg); color: var(--red); font-size: 13px; font-weight: 700;
+    background: var(--red-bg); color: var(--red); font-size: 14px; font-weight: 700;
     padding: 0 10px; box-shadow: 0 0 0 2px var(--red) inset;
   }
   .send-btn {
     appearance: none; border: 0; border-radius: 14px; background: var(--key);
-    color: var(--on-key); font: inherit; font-size: 15px; font-weight: 700;
+    color: var(--on-key); font: inherit; font-size: 16px; font-weight: 700;
     height: 44px; min-height: 44px; padding: 0 16px; cursor: pointer; white-space: nowrap;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
   }
@@ -245,27 +245,27 @@
     background: var(--card); border-radius: 16px; padding: 12px;
     display: flex; flex-direction: column; gap: 8px;
   }
-  .card h2 { margin: 0; font-size: 15px; font-weight: 700; }
-  .card p.desc { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  .card h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .card p.desc { margin: 0; font-size: 14px; color: var(--quiet); line-height: 1.45; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
   .row-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .row-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
-  .row-sub { font-size: 12.5px; color: var(--quiet); line-height: 1.4; }
+  .row-title { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; flex-wrap: wrap; }
+  .row-sub { font-size: 13.5px; color: var(--quiet); line-height: 1.4; }
   .controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .mini-sel {
     appearance: none; border: 0; border-radius: 10px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 12px; font-weight: 600;
+    color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
     padding: 0 10px; height: 32px; cursor: pointer;
   }
   .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .seg button {
     appearance: none; border: 0; border-radius: 10px; background: var(--fill);
-    color: var(--quiet); font: inherit; font-size: 13px; font-weight: 600; height: 38px; cursor: pointer;
+    color: var(--quiet); font: inherit; font-size: 14px; font-weight: 600; height: 38px; cursor: pointer;
   }
   .seg button.active { background: var(--key); color: var(--on-key); }
   .leader-btn {
     appearance: none; border: 0; border-radius: 999px; background: var(--fill);
-    color: var(--quiet); font: inherit; font-size: 12px; font-weight: 600;
+    color: var(--quiet); font: inherit; font-size: 13px; font-weight: 600;
     padding: 0 10px; height: 32px; cursor: pointer; white-space: nowrap;
   }
   .leader-btn.on { background: var(--amber-bg); color: var(--amber); }
@@ -287,31 +287,31 @@
     background: var(--fill); border-radius: 12px; padding: 12px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .file-item .meta { font-size: 12px; color: var(--quiet); }
+  .file-item .meta { font-size: 13px; color: var(--quiet); }
   .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .mode-btn {
     appearance: none; border: 0; border-radius: 12px; background: var(--fill);
     color: var(--text); font: inherit; text-align: left; padding: 11px 12px; cursor: pointer;
     display: flex; flex-direction: column; gap: 3px;
   }
-  .mode-btn strong { font-size: 13px; }
-  .mode-btn span { font-size: 11px; color: var(--quiet); }
+  .mode-btn strong { font-size: 14px; }
+  .mode-btn span { font-size: 12px; color: var(--quiet); }
   .mode-btn.active { background: var(--key); color: var(--on-key); }
   .mode-btn.active span { color: var(--on-key); opacity: .78; }
   .copy-box {
     background: var(--fill); border-radius: 12px; padding: 10px 12px;
-    font-family: "JetBrains Mono", monospace; font-size: 12px; word-break: break-all;
+    font-family: "JetBrains Mono", monospace; font-size: 13px; word-break: break-all;
     white-space: pre-wrap; line-height: 1.5;
   }
   .copy-box.scroll { max-height: 46vh; overflow: auto; }
-  .copy-box .copy-title { font-family: Pretendard, system-ui, sans-serif; font-weight: 700; font-size: 13px; margin-bottom: 6px; white-space: normal; }
+  .copy-box .copy-title { font-family: Pretendard, system-ui, sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 6px; white-space: normal; }
   .copy-box .copy-body { white-space: pre-wrap; }
   .copy-box .copy-row { display: flex; gap: 8px; margin-top: 8px; }
   .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .cta-link {
     display: flex; align-items: center; justify-content: center; height: 46px;
     border-radius: 14px; background: var(--fill); color: var(--text);
-    font-size: 14px; font-weight: 600; text-decoration: none;
+    font-size: 15px; font-weight: 600; text-decoration: none;
   }
   .sheet-backdrop {
     position: fixed; left: 0; right: 0; top: var(--app-top, 0px);
@@ -326,19 +326,19 @@
     gap: 10px; margin-bottom: env(safe-area-inset-bottom);
     max-height: calc(var(--app-h, 100dvh) - 32px); overflow-y: auto; overscroll-behavior: contain;
   }
-  .sheet h3 { margin: 0; font-size: 17px; }
+  .sheet h3 { margin: 0; font-size: 18px; }
   .sheet input, .sheet textarea, .sheet select {
     appearance: none; border: 0; border-radius: 12px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 14px; padding: 11px 12px; outline: none;
+    color: var(--text); font: inherit; font-size: 15px; padding: 11px 12px; outline: none;
   }
   .sheet textarea { min-height: 76px; resize: none; }
   .sheet input:focus, .sheet textarea:focus { box-shadow: 0 0 0 2px var(--key); }
   .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
-  .note { font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+  .note { font-size: 13.5px; color: var(--quiet); line-height: 1.45; }
   .mem-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .tiny-btn {
     appearance: none; border: 0; border-radius: 8px; background: var(--fill);
-    color: var(--quiet); font: inherit; font-size: 12px; font-weight: 600;
+    color: var(--quiet); font: inherit; font-size: 13px; font-weight: 600;
     padding: 4px 8px; cursor: pointer;
   }
   .tiny-btn.danger { color: var(--red); background: var(--red-bg); }
@@ -353,8 +353,8 @@
   body.typing .app { padding-bottom: 0; }
   body.kb-open header,
   body.typing header { padding: 6px 12px 4px; }
-  body.typing .brand h1 { font-size: 15px; }
-  body.typing .brand .sub { font-size: 11px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.typing .brand h1 { font-size: 16px; }
+  body.typing .brand .sub { font-size: 12px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.kb-open .top-actions,
   body.typing .top-actions,
   body:has(#msgInput:focus) .top-actions { display: none; }
@@ -399,15 +399,15 @@
   body:has(#msgInput:focus) .mic-btn { height: 44px; min-height: 44px; }
   body.kb-open .send-btn,
   body.typing .send-btn,
-  body:has(#msgInput:focus) .send-btn { padding: 0 12px; font-size: 14px; }
+  body:has(#msgInput:focus) .send-btn { padding: 0 12px; font-size: 15px; }
   body.kb-open .mic-btn,
   body.typing .mic-btn,
   body:has(#msgInput:focus) .mic-btn { min-width: 40px; }
   body.typing .brand .sub,
   body:has(#msgInput:focus) .brand .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body:has(#msgInput:focus) header { padding: 6px 12px 4px; }
-  body:has(#msgInput:focus) .brand h1 { font-size: 15px; }
-  body:has(#msgInput:focus) .brand .sub { font-size: 11px; margin-top: 0; }
+  body:has(#msgInput:focus) .brand h1 { font-size: 16px; }
+  body:has(#msgInput:focus) .brand .sub { font-size: 12px; margin-top: 0; }
   body:has(#msgInput:focus) .app { padding-bottom: 0; }
 </style>
 </head>
@@ -416,7 +416,7 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <h1>팀톡 <span class="ver">v9</span><span class="conn" id="syncStatus" data-state="wait">연결 확인 중…</span></h1>
+        <h1>팀톡 <span class="ver">v10</span><span class="conn" id="syncStatus" data-state="wait">연결 확인 중…</span></h1>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="openRelay" type="button">답 옮겨오기</button>
@@ -1244,7 +1244,7 @@ function renderFiles() {
     box.className = 'file-item';
     const info = document.createElement('div');
     const nm = document.createElement('div');
-    nm.style.fontSize = '14px'; nm.style.fontWeight = '600';
+    nm.style.fontSize = '15px'; nm.style.fontWeight = '600';
     nm.textContent = f.name;
     const meta = document.createElement('div');
     meta.className = 'meta';
@@ -1813,7 +1813,7 @@ function ttAutoGrow() {
 })();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=9', { updateViaCache: 'none' }).catch(function () {});
+  navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' }).catch(function () {});
 }
 </script>
 </body>
