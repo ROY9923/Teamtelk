@@ -302,7 +302,13 @@
   body.kb-open header,
   body.typing header { padding: 6px 12px 4px; }
   body.typing .brand h1 { font-size: 15px; }
-  body.typing .brand .sub { font-size: 11px; margin-top: 0; }
+  body.typing .brand .sub { font-size: 11px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.kb-open .top-actions,
+  body.typing .top-actions,
+  body:has(#msgInput:focus) .top-actions { display: none; }
+  body.kb-open .top-row,
+  body.typing .top-row,
+  body:has(#msgInput:focus) .top-row { justify-content: flex-start; }
   body.kb-open nav.tabs,
   body.kb-open .room-strip,
   body.kb-open .room-head,
@@ -329,16 +335,24 @@
   body:has(#msgInput:focus) .chat-card { padding: 10px 10px 0; gap: 6px; border-radius: 16px; }
   body.kb-open .composer,
   body.typing .composer,
-  body:has(#msgInput:focus) .composer { padding-bottom: calc(var(--kb-safe) + env(safe-area-inset-bottom, 0px)); }
+  body:has(#msgInput:focus) .composer { padding-bottom: calc(var(--kb-safe) + env(safe-area-inset-bottom, 0px)); gap: 6px; }
   body.kb-open .composer textarea,
   body.typing .composer textarea,
-  body:has(#msgInput:focus) .composer textarea { min-height: 42px; max-height: 88px; }
+  body:has(#msgInput:focus) .composer textarea { min-height: 42px; max-height: 88px; padding: 9px 11px; }
   body.kb-open .send-btn,
   body.typing .send-btn,
   body:has(#msgInput:focus) .send-btn,
   body.kb-open .mic-btn,
   body.typing .mic-btn,
   body:has(#msgInput:focus) .mic-btn { height: 42px; }
+  body.kb-open .send-btn,
+  body.typing .send-btn,
+  body:has(#msgInput:focus) .send-btn { padding: 0 12px; font-size: 13px; }
+  body.kb-open .mic-btn,
+  body.typing .mic-btn,
+  body:has(#msgInput:focus) .mic-btn { min-width: 40px; }
+  body.typing .brand .sub,
+  body:has(#msgInput:focus) .brand .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body:has(#msgInput:focus) header { padding: 6px 12px 4px; }
   body:has(#msgInput:focus) .brand h1 { font-size: 15px; }
   body:has(#msgInput:focus) .brand .sub { font-size: 11px; margin-top: 0; }
@@ -1250,6 +1264,13 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
   let typing = false;
   let timers = [];
   let revealTid = 0;
+
+  // 포커스 중에는 좁은 화면에서도 잘리지 않는 짧은 안내문으로 바꾼다.
+  const PH_FULL = msgInput ? (msgInput.getAttribute('placeholder') || '지시를 입력하세요 (@전체 또는 팀원 선택)') : '';
+  if (msgInput) {
+    msgInput.addEventListener('focus', function () { msgInput.setAttribute('placeholder', '메시지 입력'); });
+    msgInput.addEventListener('blur', function () { msgInput.setAttribute('placeholder', PH_FULL); });
+  }
 
   function isEditable(el) {
     if (!el) return false;
