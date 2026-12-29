@@ -952,10 +952,11 @@ function updateNewMsgBtn() {
 
 // v7: 방 인원은 기본 예시 명단이 아니라 '이 방에 실제로 들어와 있는 사람'을 센다.
 // Firestore에 쌓인 이 방 메시지의 고유 참여자(mid 기준, who도 포함) + 나(방장) 최소 1명.
+// 단, relay(복붙 중계) 글은 다른 AI가 입장한 게 아니라서 세지 않는다.
 function activeParticipantCount(rid) {
   const seen = {};
   getMsgs(rid || activeRoom).forEach(m => {
-    if (!m) return;
+    if (!m || m.relay) return;
     const key = m.mid ? String(m.mid) : ('who:' + (m.who || ''));
     if (key && key !== 'me') seen[key] = 1;
   });
