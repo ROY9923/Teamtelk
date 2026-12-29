@@ -73,7 +73,11 @@
   }
   header { position: sticky; top: 0; z-index: 10; background: var(--ground); padding: 14px 16px 8px; flex-shrink: 0; }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+  .brand h1 .ver {
+    font-size: 11px; font-weight: 700; letter-spacing: 0; color: var(--quiet);
+    background: var(--fill); border-radius: 999px; padding: 2px 7px; line-height: 1.4;
+  }
   .brand .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
   .top-actions { display: flex; gap: 6px; }
   .pill-btn {
@@ -164,11 +168,22 @@
   }
   .composer { display: flex; gap: 8px; align-items: flex-end; }
   .composer textarea {
-    flex: 1; appearance: none; border: 0; border-radius: 14px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 14px; padding: 11px 13px;
+    flex: 1; min-width: 0; appearance: none; border: 0; border-radius: 14px; background: var(--fill);
+    color: var(--text); font: inherit; font-size: 16px; line-height: 1.35; padding: 10px 13px;
     min-height: 44px; max-height: 110px; resize: none; outline: none;
   }
   .composer textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+  .mic-btn {
+    appearance: none; border: 0; border-radius: 14px; background: var(--fill);
+    color: var(--text); font: inherit; font-size: 18px; line-height: 1;
+    height: 44px; min-width: 44px; padding: 0; flex-shrink: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .mic-btn:active { transform: scale(.96); }
+  .mic-btn.listening {
+    background: var(--red-bg); color: var(--red); font-size: 12px; font-weight: 700;
+    padding: 0 10px; box-shadow: 0 0 0 2px var(--red) inset;
+  }
   .send-btn {
     appearance: none; border: 0; border-radius: 14px; background: var(--key);
     color: var(--on-key); font: inherit; font-size: 14px; font-weight: 700;
@@ -277,17 +292,57 @@
   }
   .tiny-btn.danger { color: var(--red); background: var(--red-bg); }
 
-  /* 키보드가 올라온 상태: 위쪽 장식(탭·방 목록·공지·도구줄)을 접어 입력창과 보내기 버튼이
-     항상 키보드 바로 위에 통째로 보이게 한다. */
-  body.kb-open .app { padding-bottom: 0; }
-  body.kb-open header { padding: 6px 12px 4px; }
+  /* ===== v5: 모바일 키보드 대응 =====
+     JS(kb-open) 감지에만 기다리지 않고, 입력창에 포커스가 들어오는 순간(body.typing + :has)
+     탭·방 목록·방 머리말·공지·도구줄·멘션바를 접고, composer 아래에 삼성 키보드 툴바(≈50px)까지
+     덮는 여유 공간(--kb-safe)을 두어 입력 글자와 보내기 버튼이 절대 키보드에 가리지 않게 한다. */
+  :root { --kb-safe: 72px; }
+  body.kb-open .app,
+  body.typing .app { padding-bottom: 0; }
+  body.kb-open header,
+  body.typing header { padding: 6px 12px 4px; }
+  body.typing .brand h1 { font-size: 15px; }
+  body.typing .brand .sub { font-size: 11px; margin-top: 0; }
   body.kb-open nav.tabs,
   body.kb-open .room-strip,
   body.kb-open .room-head,
   body.kb-open .pin-bar,
-  body.kb-open .composer-tools { display: none; }
-  body.kb-open main { padding: 4px 10px 6px; }
-  body.kb-open .chat-card { padding: 10px; gap: 6px; border-radius: 16px; }
+  body.kb-open .composer-tools,
+  body.kb-open .mention-bar,
+  body.typing nav.tabs,
+  body.typing .room-strip,
+  body.typing .room-head,
+  body.typing .pin-bar,
+  body.typing .composer-tools,
+  body.typing .mention-bar,
+  body:has(#msgInput:focus) nav.tabs,
+  body:has(#msgInput:focus) .room-strip,
+  body:has(#msgInput:focus) .room-head,
+  body:has(#msgInput:focus) .pin-bar,
+  body:has(#msgInput:focus) .composer-tools,
+  body:has(#msgInput:focus) .mention-bar { display: none; }
+  body.kb-open main,
+  body.typing main,
+  body:has(#msgInput:focus) main { padding: 4px 10px 0; }
+  body.kb-open .chat-card,
+  body.typing .chat-card,
+  body:has(#msgInput:focus) .chat-card { padding: 10px 10px 0; gap: 6px; border-radius: 16px; }
+  body.kb-open .composer,
+  body.typing .composer,
+  body:has(#msgInput:focus) .composer { padding-bottom: calc(var(--kb-safe) + env(safe-area-inset-bottom, 0px)); }
+  body.kb-open .composer textarea,
+  body.typing .composer textarea,
+  body:has(#msgInput:focus) .composer textarea { min-height: 42px; max-height: 88px; }
+  body.kb-open .send-btn,
+  body.typing .send-btn,
+  body:has(#msgInput:focus) .send-btn,
+  body.kb-open .mic-btn,
+  body.typing .mic-btn,
+  body:has(#msgInput:focus) .mic-btn { height: 42px; }
+  body:has(#msgInput:focus) header { padding: 6px 12px 4px; }
+  body:has(#msgInput:focus) .brand h1 { font-size: 15px; }
+  body:has(#msgInput:focus) .brand .sub { font-size: 11px; margin-top: 0; }
+  body:has(#msgInput:focus) .app { padding-bottom: 0; }
 </style>
 </head>
 <body>
@@ -295,8 +350,8 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <h1>팀톡</h1>
-        <div class="sub" id="syncStatus">Firebase 실시간 연결 확인 중…</div>
+        <h1>팀톡 <span class="ver">v5</span></h1>
+        <div class="sub" id="syncStatus">Firebase 실시간 연결 확인 중… · v5</div>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="openRelay" type="button">답 옮겨오기</button>
@@ -337,6 +392,7 @@
         </div>
         <form class="composer" id="composer">
           <textarea id="msgInput" rows="1" placeholder="지시를 입력하세요 (@전체 또는 팀원 선택)"></textarea>
+          <button class="mic-btn" id="micBtn" type="button" aria-label="음성 입력 시작" aria-pressed="false" title="음성 입력">🎤</button>
           <button class="send-btn" type="submit">보내기</button>
         </form>
       </div>
@@ -664,11 +720,11 @@ async function pullRoomMsgs(rid) {
     const list = (data.documents || []).map(parseFsMsg).sort((a, b) => (a.ts || '').localeCompare(b.ts || ''));
     liveMsgsByRoom[rid] = list;
     const st = document.getElementById('syncStatus');
-    if (st) st.textContent = '실시간 연결됨 · Firebase 서울';
+    if (st) st.textContent = '실시간 연결됨 · Firebase 서울 · v5';
     if (rid === activeRoom) renderMessages();
   } catch (err) {
     const st = document.getElementById('syncStatus');
-    if (st) st.textContent = '오프라인 · 로컬 저장 모드';
+    if (st) st.textContent = '오프라인 · 로컬 저장 모드 · v5';
   }
 }
 
@@ -1176,15 +1232,24 @@ renderAll();
 pullRoomMsgs(activeRoom);
 if (invitedRid) showWarn(`초대 링크로 '${activeRoomObj().name}' 방에 입장했어요.`);
 setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
-// ---- 모바일 소프트 키보드 대응 (Android Chrome / iOS) ----
-// 보이는 영역(visualViewport)을 --app-h/--app-top에 반영해 .app 높이를 항상 맞추고,
-// 키보드가 열리면 body.kb-open으로 상단을 접고 메시지 목록을 맨 아래로 스크롤한다.
+// ---- 모바일 소프트 키보드 대응 v5 (Android Chrome / Samsung Keyboard / iOS) ----
+// 1) 보이는 영역(visualViewport·innerHeight 중 작은 값)을 --app-h/--app-top에 반영해 .app 높이를 맞춘다.
+// 2) 입력창(#msgInput)에 포커스가 들어오면 JS 키보드 감지(kb-open)와 무관하게 즉시 body.typing을 켜서
+//    도구줄·멘션바·방 머리말을 접고, composer 아래 72px 여유(삼성 키보드 툴바 오차 ≈50px 이상)를 둔다.
+// 3) 키보드가 열릴 때마다 150ms/350ms 뒤 composer.scrollIntoView(block:'end') + 메시지 맨 아래 스크롤.
 (function () {
   const root = document.documentElement;
   const vv = window.visualViewport;
+  const msgInput = document.getElementById('msgInput');
+  const composerEl = document.getElementById('composer');
+  const messagesEl = document.getElementById('messages');
+  const KB_MIN = 70;
   let maxH = 0;
   let lastW = 0;
   let kbOpen = false;
+  let typing = false;
+  let timers = [];
+  let revealTid = 0;
 
   function isEditable(el) {
     if (!el) return false;
@@ -1196,17 +1261,42 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
     return !!el.isContentEditable;
   }
 
-  function scrollBottom(smooth) {
-    const el = document.getElementById('messages');
-    if (!el) return;
-    if (smooth && typeof el.scrollTo === 'function') {
-      try { el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); return; } catch (e) {}
-    }
-    el.scrollTop = el.scrollHeight;
+  function visibleHeight() {
+    const vvh = vv ? vv.height : window.innerHeight;
+    const ih = window.innerHeight || vvh;
+    return Math.max(180, Math.round(Math.min(vvh, ih)));
   }
 
-  function apply() {
-    const h = Math.round(vv ? vv.height : window.innerHeight);
+  function scrollBottom() {
+    if (!messagesEl) return;
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function revealComposer() {
+    if (composerEl) {
+      try { composerEl.scrollIntoView({ block: 'end', inline: 'nearest' }); } catch (e) {}
+    }
+    scrollBottom();
+    try { if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function scheduleReveal() {
+    timers.forEach(function (t) { clearTimeout(t); });
+    timers = [];
+    [60, 150, 350, 650].forEach(function (ms) {
+      timers.push(setTimeout(function () { measure(); revealComposer(); }, ms));
+    });
+  }
+
+  function setTyping(on) {
+    if (typing === on) return;
+    typing = on;
+    document.body.classList.toggle('typing', on);
+    if (on) { measure(); scheduleReveal(); }
+  }
+
+  function measure() {
+    const h = visibleHeight();
     const top = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
     root.style.setProperty('--app-h', h + 'px');
     root.style.setProperty('--app-top', top + 'px');
@@ -1214,35 +1304,133 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
     const w = vv ? Math.round(vv.width) : window.innerWidth;
     if (w !== lastW) { lastW = w; maxH = h; }
     if (h > maxH || !maxH) maxH = h;
-    const editing = isEditable(document.activeElement);
-    const nowKb = editing && maxH - h > 120;
+
+    const ae = document.activeElement;
+    const editing = isEditable(ae);
+    const nowKb = editing && maxH - h > KB_MIN;
     if (nowKb !== kbOpen) {
       kbOpen = nowKb;
       document.body.classList.toggle('kb-open', kbOpen);
+      if (kbOpen) scheduleReveal();
     }
-    if (kbOpen) {
-      requestAnimationFrame(() => requestAnimationFrame(() => scrollBottom(false)));
+    setTyping(editing && !!composerEl && composerEl.contains(ae));
+    if (kbOpen || typing) {
+      requestAnimationFrame(function () { requestAnimationFrame(scrollBottom); });
+    }
+  }
+
+  function onViewport() {
+    measure();
+    if (kbOpen || typing) {
+      clearTimeout(revealTid);
+      revealTid = setTimeout(function () { measure(); revealComposer(); }, 120);
     }
   }
 
   if (vv) {
-    vv.addEventListener('resize', apply);
-    vv.addEventListener('scroll', apply);
+    vv.addEventListener('resize', onViewport);
+    vv.addEventListener('scroll', onViewport);
   }
-  window.addEventListener('resize', apply);
-  window.addEventListener('orientationchange', () => setTimeout(apply, 250));
-  document.addEventListener('focusin', (e) => {
-    apply();
+  window.addEventListener('resize', onViewport);
+  window.addEventListener('orientationchange', function () { setTimeout(onViewport, 250); });
+  document.addEventListener('focusin', function (e) {
+    measure();
     if (isEditable(e.target)) {
-      setTimeout(() => { apply(); scrollBottom(false); }, 320);
+      if (msgInput) msgInput.scrollTop = msgInput.scrollHeight;
+      scheduleReveal();
     }
   });
-  document.addEventListener('focusout', () => { setTimeout(apply, 80); });
-  apply();
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      const ae = document.activeElement;
+      const editing = isEditable(ae);
+      if (!(editing && composerEl && composerEl.contains(ae))) setTyping(false);
+      measure();
+    }, 80);
+  });
+  window.addEventListener('scroll', function () {
+    if ((typing || kbOpen) && (window.scrollY || document.documentElement.scrollTop)) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }, { passive: true });
+  measure();
+})();
+
+// ---- 음성 입력 v5 (Web Speech API) ----
+// 입력창 옆 🎤 버튼으로 녹음 시작/중지. 인식된 한국어를 입력창에 실시간으로 채운다.
+(function () {
+  const btn = document.getElementById('micBtn');
+  const input = document.getElementById('msgInput');
+  if (!btn || !input) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const LIMIT_MSG = '🎤 이 창에서는 음성 인식이 제한돼요. 키보드 왼쪽 아래 🎤 버튼을 써 주세요!';
+  let rec = null;
+  let listening = false;
+  let baseText = '';
+
+  function setUI(on) {
+    listening = on;
+    btn.classList.toggle('listening', on);
+    btn.textContent = on ? '● 듣는중' : '🎤';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '음성 입력 중지' : '음성 입력 시작');
+  }
+
+  // 버튼을 눌러도 입력창 포커스(키보드)가 풀리지 않게 한다.
+  btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+
+  btn.addEventListener('click', function () {
+    if (listening && rec) {
+      try { rec.stop(); } catch (e) {}
+      return;
+    }
+    if (!SR) { showWarn(LIMIT_MSG); return; }
+    try {
+      rec = new SR();
+      rec.lang = 'ko-KR';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      baseText = input.value ? input.value.replace(/\s*$/, ' ') : '';
+      rec.onstart = function () { setUI(true); };
+      rec.onresult = function (ev) {
+        let finalText = '', interim = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) finalText += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        input.value = (baseText + finalText + interim).replace(/^\s+/, '');
+        input.scrollTop = input.scrollHeight;
+        try { input.focus(); } catch (e) {}
+      };
+      rec.onerror = function (ev) {
+        const code = ev && ev.error ? ev.error : '';
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'language-not-supported') {
+          showWarn(LIMIT_MSG);
+        } else if (code === 'no-speech') {
+          showWarn('🎤 소리가 들리지 않았어요. 다시 눌러 말해 주세요.');
+        } else if (code !== 'aborted') {
+          showWarn('🎤 음성 인식을 시작하지 못했어요. 잠시 후 다시 시도하거나 키보드 왼쪽 아래 🎤 버튼을 써 주세요.');
+        }
+        setUI(false);
+      };
+      rec.onend = function () {
+        setUI(false);
+        rec = null;
+        try { input.focus(); } catch (e) {}
+      };
+      rec.start();
+    } catch (err) {
+      rec = null;
+      setUI(false);
+      showWarn(LIMIT_MSG);
+    }
+  });
 })();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=5', { updateViaCache: 'none' }).catch(function () {});
 }
 </script>
 </body>
