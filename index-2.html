@@ -169,15 +169,17 @@
   .composer { display: flex; gap: 8px; align-items: flex-end; }
   .composer textarea {
     flex: 1; min-width: 0; appearance: none; border: 0; border-radius: 14px; background: var(--fill);
-    color: var(--text); font: inherit; font-size: 16px; line-height: 1.35; padding: 10px 13px;
-    min-height: 44px; max-height: 110px; resize: none; outline: none;
+    color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; padding: 10px 13px;
+    height: 44px; min-height: 44px; max-height: 120px; resize: none; outline: none;
+    display: block; overflow-y: hidden; box-sizing: border-box;
   }
   .composer textarea:focus { box-shadow: 0 0 0 2px var(--key); }
   .mic-btn {
     appearance: none; border: 0; border-radius: 14px; background: var(--fill);
     color: var(--text); font: inherit; font-size: 18px; line-height: 1;
-    height: 44px; min-width: 44px; padding: 0; flex-shrink: 0; cursor: pointer;
+    height: 44px; min-height: 44px; min-width: 44px; padding: 0; flex-shrink: 0; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
   }
   .mic-btn:active { transform: scale(.96); }
   .mic-btn.listening {
@@ -187,7 +189,8 @@
   .send-btn {
     appearance: none; border: 0; border-radius: 14px; background: var(--key);
     color: var(--on-key); font: inherit; font-size: 14px; font-weight: 700;
-    height: 44px; padding: 0 16px; cursor: pointer; white-space: nowrap;
+    height: 44px; min-height: 44px; padding: 0 16px; cursor: pointer; white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
   }
 
   .card {
@@ -292,11 +295,12 @@
   }
   .tiny-btn.danger { color: var(--red); background: var(--red-bg); }
 
-  /* ===== v5: 모바일 키보드 대응 =====
+  /* ===== v5: 모바일 키보드 대응 (v6: 여유 공간 축소·입력창 자동 높이) =====
      JS(kb-open) 감지에만 기다리지 않고, 입력창에 포커스가 들어오는 순간(body.typing + :has)
-     탭·방 목록·방 머리말·공지·도구줄·멘션바를 접고, composer 아래에 삼성 키보드 툴바(≈50px)까지
-     덮는 여유 공간(--kb-safe)을 두어 입력 글자와 보내기 버튼이 절대 키보드에 가리지 않게 한다. */
-  :root { --kb-safe: 72px; }
+     탭·방 목록·방 머리말·공지·도구줄·멘션바를 접는다.
+     실제 폰에서는 visualViewport 높이가 이미 키보드(삼성 키보드 툴바 포함)를 빼고 계산되므로
+     composer 아래 여유는 --kb-safe 12px만 둔다. */
+  :root { --kb-safe: 12px; }
   body.kb-open .app,
   body.typing .app { padding-bottom: 0; }
   body.kb-open header,
@@ -338,13 +342,13 @@
   body:has(#msgInput:focus) .composer { padding-bottom: calc(var(--kb-safe) + env(safe-area-inset-bottom, 0px)); gap: 6px; }
   body.kb-open .composer textarea,
   body.typing .composer textarea,
-  body:has(#msgInput:focus) .composer textarea { min-height: 42px; max-height: 88px; padding: 9px 11px; }
+  body:has(#msgInput:focus) .composer textarea { min-height: 44px; max-height: 120px; padding: 9px 11px; line-height: 1.4; }
   body.kb-open .send-btn,
   body.typing .send-btn,
   body:has(#msgInput:focus) .send-btn,
   body.kb-open .mic-btn,
   body.typing .mic-btn,
-  body:has(#msgInput:focus) .mic-btn { height: 42px; }
+  body:has(#msgInput:focus) .mic-btn { height: 44px; min-height: 44px; }
   body.kb-open .send-btn,
   body.typing .send-btn,
   body:has(#msgInput:focus) .send-btn { padding: 0 12px; font-size: 13px; }
@@ -364,8 +368,8 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <h1>팀톡 <span class="ver">v5</span></h1>
-        <div class="sub" id="syncStatus">Firebase 실시간 연결 확인 중… · v5</div>
+        <h1>팀톡 <span class="ver">v6</span></h1>
+        <div class="sub" id="syncStatus">Firebase 실시간 연결 확인 중… · v6</div>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="openRelay" type="button">답 옮겨오기</button>
@@ -405,9 +409,9 @@
           <button class="tool-btn" id="inviteFriendBtn" type="button">친구 초대</button>
         </div>
         <form class="composer" id="composer">
-          <textarea id="msgInput" rows="1" placeholder="지시를 입력하세요 (@전체 또는 팀원 선택)"></textarea>
+          <textarea id="msgInput" rows="1" placeholder="메시지 입력..."></textarea>
           <button class="mic-btn" id="micBtn" type="button" aria-label="음성 입력 시작" aria-pressed="false" title="음성 입력">🎤</button>
-          <button class="send-btn" type="submit">보내기</button>
+          <button class="send-btn" id="sendBtn" type="submit">보내기</button>
         </form>
       </div>
     </section>
@@ -734,11 +738,11 @@ async function pullRoomMsgs(rid) {
     const list = (data.documents || []).map(parseFsMsg).sort((a, b) => (a.ts || '').localeCompare(b.ts || ''));
     liveMsgsByRoom[rid] = list;
     const st = document.getElementById('syncStatus');
-    if (st) st.textContent = '실시간 연결됨 · Firebase 서울 · v5';
+    if (st) st.textContent = '실시간 연결됨 · Firebase 서울 · v6';
     if (rid === activeRoom) renderMessages();
   } catch (err) {
     const st = document.getElementById('syncStatus');
-    if (st) st.textContent = '오프라인 · 로컬 저장 모드 · v5';
+    if (st) st.textContent = '오프라인 · 로컬 저장 모드 · v6';
   }
 }
 
@@ -1079,6 +1083,11 @@ document.getElementById('confirmOkBtn').onclick = () => {
 
 document.getElementById('composer').onsubmit = (e) => {
   e.preventDefault();
+  submitComposer();
+};
+
+// v6: 전송은 이 함수 하나로 모은다 — 폼 제출(click/Enter)과 보내기 버튼 터치(touchend)가 모두 여기를 부른다.
+function submitComposer() {
   const inp = document.getElementById('msgInput');
   const text = inp.value.trim();
   if (!text) return;
@@ -1086,7 +1095,10 @@ document.getElementById('composer').onsubmit = (e) => {
     const why = looksSensitive(text);
     if (why) { showWarn('⚠️ ' + why); return; }
   }
+  // v6: 전송 직후 음성 인식 세션을 즉시 종료(abort)하고 버퍼를 비워, 늦게 오는 결과가 입력창을 다시 채우지 않게 한다.
+  if (window.ttVoiceReset) { try { window.ttVoiceReset(); } catch (err) {} }
   inp.value = '';
+  ttAutoGrow();
   const prefix = targetMention === 'all' ? '' : '@' + memberById(targetMention).name + ' ';
   const myMsg = { id: 'u_' + Date.now(), who: '방장', mid: 'me', text: prefix + text };
   const list = getMsgs(activeRoom).slice();
@@ -1095,7 +1107,31 @@ document.getElementById('composer').onsubmit = (e) => {
   setVal('tt4_msgs_' + activeRoom, list);
   renderMessages();
   pushRoomMsg(activeRoom, myMsg);
-};
+}
+
+// ---- 보내기 버튼 v6: 첫 탭에 100% 즉시 전송 ----
+// 1) mousedown 기본동작(버튼으로 포커스 이동)을 막아 입력창 포커스·키보드·레이아웃 점프를 없앤다.
+// 2) 터치는 touchstart 기본동작을 막고 touchend에서 바로 submitComposer()를 부른다.
+//    (blur 레이아웃 변경으로 click이 씹히거나 합성 click이 두 번 전송되는 문제 방지)
+(function () {
+  const btn = document.getElementById('sendBtn');
+  if (!btn) return;
+  let touchArmed = false;
+  let lastTouchSend = 0;
+  btn.addEventListener('touchstart', function (e) { touchArmed = true; try { e.preventDefault(); } catch (err) {} }, { passive: false });
+  btn.addEventListener('touchcancel', function () { touchArmed = false; });
+  btn.addEventListener('touchend', function (e) {
+    if (!touchArmed) return;
+    touchArmed = false;
+    lastTouchSend = Date.now();
+    try { e.preventDefault(); } catch (err) {}
+    submitComposer();
+  }, { passive: false });
+  btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  btn.addEventListener('click', function (e) {
+    if (Date.now() - lastTouchSend < 600) { e.preventDefault(); return; } // touchend로 이미 전송됨
+  });
+})();
 
 document.getElementById('fileAttachInput').onchange = (e) => {
   const file = e.target.files[0];
@@ -1246,11 +1282,30 @@ renderAll();
 pullRoomMsgs(activeRoom);
 if (invitedRid) showWarn(`초대 링크로 '${activeRoomObj().name}' 방에 입장했어요.`);
 setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
-// ---- 모바일 소프트 키보드 대응 v5 (Android Chrome / Samsung Keyboard / iOS) ----
+// ---- 입력창 자동 높이 v6 (1줄~최대 120px ≈ 4줄, 그 이상은 입력창 내부 스크롤) ----
+// textarea 높이를 'auto'로 되돌린 뒤 scrollHeight에 맞춰 다시 잡는다. box-sizing: border-box라
+// scrollHeight(내용+위/아래 패딩)를 그대로 높이로 주면 1·2·3줄 모두 글자 위아래가 잘리지 않는다.
+function ttAutoGrow() {
+  const el = document.getElementById('msgInput');
+  if (!el) return;
+  el.style.height = 'auto';
+  const cs = window.getComputedStyle(el);
+  const mh = parseFloat(cs.maxHeight);
+  const cap = (isFinite(mh) && mh > 0) ? mh : 120;
+  const need = el.scrollHeight;
+  el.style.height = Math.min(need, cap) + 'px';
+  el.style.overflowY = need > cap + 1 ? 'auto' : 'hidden';
+  el.scrollTop = el.scrollHeight;
+  const msgs = document.getElementById('messages');
+  if (msgs && document.activeElement === el) msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ---- 모바일 소프트 키보드 대응 v5/v6 (Android Chrome / Samsung Keyboard / iOS) ----
 // 1) 보이는 영역(visualViewport·innerHeight 중 작은 값)을 --app-h/--app-top에 반영해 .app 높이를 맞춘다.
 // 2) 입력창(#msgInput)에 포커스가 들어오면 JS 키보드 감지(kb-open)와 무관하게 즉시 body.typing을 켜서
-//    도구줄·멘션바·방 머리말을 접고, composer 아래 72px 여유(삼성 키보드 툴바 오차 ≈50px 이상)를 둔다.
-// 3) 키보드가 열릴 때마다 150ms/350ms 뒤 composer.scrollIntoView(block:'end') + 메시지 맨 아래 스크롤.
+//    도구줄·멘션바·방 머리말을 접는다. (여유 공간은 --kb-safe 12px — visualViewport가 이미 키보드를 뺀 높이)
+// 3) 키보드가 열릴 때마다 60·150·350·650ms 뒤 composer.scrollIntoView(block:'end') + 메시지 맨 아래 스크롤.
+// 4) 입력창 높이는 ttAutoGrow()가 내용에 맞춰 자동으로 늘리고 줄인다.
 (function () {
   const root = document.documentElement;
   const vv = window.visualViewport;
@@ -1265,11 +1320,14 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
   let timers = [];
   let revealTid = 0;
 
-  // 포커스 중에는 좁은 화면에서도 잘리지 않는 짧은 안내문으로 바꾼다.
-  const PH_FULL = msgInput ? (msgInput.getAttribute('placeholder') || '지시를 입력하세요 (@전체 또는 팀원 선택)') : '';
+  // v6: placeholder는 좁은 화면에서도 한 줄에 들어가는 짧은 문구('메시지 입력...')만 쓴다.
+  const PH_SHORT = msgInput ? (msgInput.getAttribute('placeholder') || '메시지 입력...') : '';
   if (msgInput) {
-    msgInput.addEventListener('focus', function () { msgInput.setAttribute('placeholder', '메시지 입력'); });
-    msgInput.addEventListener('blur', function () { msgInput.setAttribute('placeholder', PH_FULL); });
+    msgInput.addEventListener('focus', function () { msgInput.setAttribute('placeholder', PH_SHORT); ttAutoGrow(); });
+    msgInput.addEventListener('blur', function () { msgInput.setAttribute('placeholder', PH_SHORT); setTimeout(ttAutoGrow, 0); });
+    msgInput.addEventListener('input', function () { ttAutoGrow(); });
+    msgInput.addEventListener('compositionend', function () { ttAutoGrow(); });
+    ttAutoGrow();
   }
 
   function isEditable(el) {
@@ -1335,6 +1393,7 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
       if (kbOpen) scheduleReveal();
     }
     setTyping(editing && !!composerEl && composerEl.contains(ae));
+    ttAutoGrow();
     if (kbOpen || typing) {
       requestAnimationFrame(function () { requestAnimationFrame(scrollBottom); });
     }
@@ -1377,8 +1436,9 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
   measure();
 })();
 
-// ---- 음성 입력 v5 (Web Speech API) ----
+// ---- 음성 입력 v5/v6 (Web Speech API) ----
 // 입력창 옆 🎤 버튼으로 녹음 시작/중지. 인식된 한국어를 입력창에 실시간으로 채운다.
+// v6: continuous=false(한 문장씩) · 전송 시 즉시 abort · 5초 무음 자동 종료 · 세대(micSessionId) 가드.
 (function () {
   const btn = document.getElementById('micBtn');
   const input = document.getElementById('msgInput');
@@ -1387,7 +1447,11 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
   const LIMIT_MSG = '🎤 이 창에서는 음성 인식이 제한돼요. 키보드 왼쪽 아래 🎤 버튼을 써 주세요!';
   let rec = null;
   let listening = false;
-  let baseText = '';
+  let micBase = '';       // 인식 시작 시 입력창에 있던 글
+  let micFinal = '';      // 이번 세션에서 확정된 발화
+  let micSessionId = 0;   // 인식 세대 번호 — 전송/재시작 때 올려 이전 세션의 늦은 콜백을 무시한다.
+  let micIdleTimer = 0;   // v6: 5초 무음 자동 종료 타이머
+  const MIC_IDLE_MS = 5000;
 
   function setUI(on) {
     listening = on;
@@ -1397,35 +1461,78 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
     btn.setAttribute('aria-label', on ? '음성 입력 중지' : '음성 입력 시작');
   }
 
+  function clearIdle() {
+    if (micIdleTimer) { clearTimeout(micIdleTimer); micIdleTimer = 0; }
+  }
+  function armIdle() {
+    clearIdle();
+    micIdleTimer = setTimeout(function () {
+      micIdleTimer = 0;
+      stopMic(true);
+    }, MIC_IDLE_MS);
+  }
+
+  // v6: 음성 입력을 즉시 끝낸다(버튼 🎤 복귀 · 타이머 정리 · 세대 증가 · abort 강제 종료). auto=true면 5초 무음 자동 종료.
+  function stopMic(auto) {
+    clearIdle();
+    micSessionId++;
+    const old = rec;
+    rec = null;
+    setUI(false);
+    if (old) {
+      try { old.onstart = null; old.onresult = null; old.onerror = null; old.onend = null; } catch (e) {}
+      try { old.abort(); } catch (e) {}
+    }
+    if (auto) showWarn('🎤 5초 동안 말이 없어서 음성 입력을 껐어요.');
+    try { input.focus(); } catch (e) {}
+  }
+
+  // v6: 보내기 직후 호출 — 진행 중인 음성 인식을 즉시 끝내고(abort + 세대 증가) 모든 버퍼를 비운다.
+  // micSessionId를 먼저 올려 이전 세션의 onresult/onend가 늦게 도착해도 아무것도 하지 못하게 막는다.
+  window.ttVoiceReset = function () {
+    stopMic(false);
+    micBase = '';
+    micFinal = '';
+  };
+
   // 버튼을 눌러도 입력창 포커스(키보드)가 풀리지 않게 한다.
   btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
 
   btn.addEventListener('click', function () {
-    if (listening && rec) {
-      try { rec.stop(); } catch (e) {}
+    if (listening || rec) {
+      stopMic(false);
       return;
     }
     if (!SR) { showWarn(LIMIT_MSG); return; }
     try {
       rec = new SR();
       rec.lang = 'ko-KR';
-      rec.continuous = true;
+      rec.continuous = false; // v6: 한 문장씩 안전하게 — 문장이 끝나면 인식을 스스로 종료한다(중복 누적 방지)
       rec.interimResults = true;
       rec.maxAlternatives = 1;
-      baseText = input.value ? input.value.replace(/\s*$/, ' ') : '';
-      rec.onstart = function () { setUI(true); };
+      micBase = input.value ? input.value.replace(/\s*$/, ' ') : '';
+      micFinal = '';
+      const mySession = ++micSessionId;
+      const cur = rec;
+      rec.onstart = function () { if (mySession !== micSessionId) return; setUI(true); armIdle(); };
       rec.onresult = function (ev) {
-        let finalText = '', interim = '';
+        if (mySession !== micSessionId) return;
+        armIdle(); // 말을 이어가는 동안에는 5초 무음 타이머를 계속 되돌린다
+        let fin = '', interim = '';
         for (let i = 0; i < ev.results.length; i++) {
           const r = ev.results[i];
-          if (r.isFinal) finalText += r[0].transcript;
+          if (r.isFinal) fin += r[0].transcript;
           else interim += r[0].transcript;
         }
-        input.value = (baseText + finalText + interim).replace(/^\s+/, '');
-        input.scrollTop = input.scrollHeight;
+        micFinal = fin;
+        input.value = (micBase + micFinal + interim).replace(/^\s+/, '');
+        ttAutoGrow();
         try { input.focus(); } catch (e) {}
       };
       rec.onerror = function (ev) {
+        if (mySession !== micSessionId) return;
+        clearIdle();
+        if (rec === cur) rec = null;
         const code = ev && ev.error ? ev.error : '';
         if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'language-not-supported') {
           showWarn(LIMIT_MSG);
@@ -1437,12 +1544,17 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
         setUI(false);
       };
       rec.onend = function () {
-        setUI(false);
-        rec = null;
+        if (mySession !== micSessionId) return;
+        clearIdle();
+        if (rec === cur) rec = null;
+        setUI(false); // 문장이 끝나(onend) 자동으로 🎤로 돌아온다 — 사용자가 눈으로 확인한 뒤 보내기만 누르면 된다.
         try { input.focus(); } catch (e) {}
+        ttAutoGrow();
       };
       rec.start();
+      armIdle();
     } catch (err) {
+      clearIdle();
       rec = null;
       setUI(false);
       showWarn(LIMIT_MSG);
@@ -1451,7 +1563,7 @@ setInterval(() => { if (!document.hidden) pullRoomMsgs(activeRoom); }, 4000);
 })();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=5', { updateViaCache: 'none' }).catch(function () {});
+  navigator.serviceWorker.register('./sw.js?v=6', { updateViaCache: 'none' }).catch(function () {});
 }
 </script>
 </body>
