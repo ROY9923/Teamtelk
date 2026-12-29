@@ -1,4 +1,4 @@
-const CACHE = 'teamtalk-v8';
+const CACHE = 'teamtalk-v9';
 const ASSETS = ['./index.html', './index-2.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
